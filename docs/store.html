@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Example: announcements in a store</title>
+<style>
+body { font-family: Segoe UI, Arial, sans-serif; max-width: 1000px; margin: 2em auto; padding: 0 1em;
+       line-height: 1.5; color: #222; }
+h1 { border-bottom: 2px solid #ccc; padding-bottom: .2em; }
+h2 { border-bottom: 1px solid #ddd; padding-bottom: .1em; margin-top: 1.6em; }
+code { background: #f2f2f2; padding: 0 .25em; border-radius: 3px; font-family: Consolas, monospace; }
+pre { background: #f6f6f6; border: 1px solid #ddd; padding: .8em; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid #ccc; padding: .3em .6em; text-align: left; vertical-align: top; }
+th { background: #f0f0f0; }
+img { max-width: 100%; border: 1px solid #ccc; }
+a { color: #0563c1; }
+</style>
+</head>
+<body>
+<h1 id="example-announcements-in-a-store">Example: announcements in a store</h1>
+<p>A supermarket with three paging zones. It shows the features the school example does not use:</p>
+<ul>
+<li><em>Repeated, interval</em> announcements during opening hours (promotions, safety messages)</li>
+<li>several targets (zones) with different content</li>
+<li>different opening hours on weekdays and on Saturday</li>
+<li>seasonal announcements, enabled by schedules (Christmas, winter sale)</li>
+<li>a one-time announcement</li>
+<li>priorities: closing messages go before promotions, and promotions wait while a call is active</li>
+</ul>
+<p><img src="store.png" alt="Store example in a tSIP button"></p>
+<p>Configuration files: <code>examples/store/</code> (<code>Announcements.cfg</code>, and <code>tSIP.json</code> / <code>tSIP_buttons.json</code> with the same tSIP layout as in the school example; see <a href="school_pl.html#5-using-the-example-configuration">school example, part 5</a> for how to use them).</p>
+<h2 id="zones">Zones</h2>
+<p>Each zone is a multicast group. The speakers (or paging gateways) in a zone listen to its address.</p>
+<table>
+<tr><th>Target</th><th>Zone</th></tr>
+<tr><td><code>239.0.1.1:5004</code></td><td>whole store (default target in Settings)</td></tr>
+<tr><td><code>239.0.1.2:5004</code></td><td>sales floor only</td></tr>
+<tr><td><code>239.0.1.3:5004</code></td><td>warehouse and back office (staff)</td></tr>
+</table>
+<p>Announcements to different zones can play at the same time, each one on its own LINE button. Announcements to the same zone are queued.</p>
+<h2 id="opening-hours">Opening hours</h2>
+<p>Store open Monday to Friday 07:00-22:00 and Saturday 07:00-21:00, closed on Sundays and public holidays. The holidays (Settings) list the days when the store is closed, and most announcements use <em>not on holidays</em>.</p>
+<h2 id="announcements">Announcements</h2>
+<table>
+<tr><th>Name</th><th>When</th><th>Zone</th><th>Priority</th><th>Notes</th></tr>
+<tr><td>Opening - welcome</td><td>Mon-Sat 07:00</td><td>store</td><td>10</td><td>gong</td></tr>
+<tr><td>Closing in 15 min (Mon-Fri)</td><td>Mon-Fri 21:45</td><td>store</td><td>30</td><td>gong, played 2×</td></tr>
+<tr><td>Closing now (Mon-Fri)</td><td>Mon-Fri 22:00</td><td>store</td><td>30</td><td>gong</td></tr>
+<tr><td>Closing in 15 min (Sat)</td><td>Sat 20:45</td><td>store</td><td>30</td><td>gong, played 2×</td></tr>
+<tr><td>Closing now (Sat)</td><td>Sat 21:00</td><td>store</td><td>30</td><td>gong</td></tr>
+<tr><td>Promotions of the week</td><td>Mon-Sat every 20 min, 08:00-20:30</td><td>sales floor</td><td>0</td><td><em>wait if call active</em>, max delay 5 min</td></tr>
+<tr><td>Children - safety</td><td>Mon-Sat every 60 min, 09:30-19:30</td><td>sales floor</td><td>0</td><td>max delay 5 min</td></tr>
+<tr><td>Christmas opening hours</td><td>daily every 2 h, 09:00-20:00</td><td>store</td><td>5</td><td>gong; schedule <em>Christmas 2026</em></td></tr>
+<tr><td>Winter sale</td><td>Mon-Sat every 30 min, 08:15-20:30</td><td>sales floor</td><td>5</td><td>schedule <em>Winter sale 2027</em></td></tr>
+<tr><td>Staff - shift change</td><td>Mon-Sat 14:45</td><td>staff</td><td>20</td><td>gong</td></tr>
+<tr><td>Staff - deliveries</td><td>Mon-Fri 06:30 12:00 17:30</td><td>staff</td><td>20</td><td></td></tr>
+<tr><td>Inventory - store closes early</td><td>once, 2026-12-30 18:00</td><td>store</td><td>30</td><td>gong, played 3×, deleted when outdated</td></tr>
+</table>
+<p>Notes:</p>
+<ul>
+<li>The closing announcements are separate for Mon-Fri and Saturday because the times are different. They use the same WAV files.</li>
+<li>Interval announcements start at the beginning of their window: <em>Promotions</em> at 08:00, 08:20, 08:40, ... Windows that start at different minutes (08:00, 08:15, 09:30) spread the announcements so that they collide less.</li>
+<li>Priority and queueing work per target. Two announcements due at the same time to the same zone play one after the other, the higher priority first; with a low priority (0) and a <em>max delay</em> of 5 minutes, a promotion waits and is skipped if it cannot start within 5 minutes. Announcements to different targets are not queued: a closing message to the whole store (<code>239.0.1.1</code>) and a promotion to the sales floor (<code>239.0.1.2</code>) can play at the same time, and speakers that listen to both groups would mix them. Therefore the sales floor announcements end at 20:30, before the first closing message.</li>
+<li><em>Wait if call active</em> keeps the promotions quiet while somebody is on the phone using this tSIP. Closing and staff announcements play anyway (if there is a free LINE button).</li>
+<li><em>Christmas opening hours</em> uses the schedule <em>Christmas 2026</em> (2026-12-01 ... 2026-12-23, every day, not on holidays). When the schedule ends, the announcement stops without being edited or deleted. Next year, change the dates of the schedule.</li>
+<li><em>Winter sale</em> starts on 2027-01-02, the day after the Christmas schedule period, and runs until 2027-01-30.</li>
+<li>Sundays: no announcement has Sunday checked except <em>Christmas opening hours</em> (shopping Sundays in December).</li>
+</ul>
+<h2 id="files">Files</h2>
+<p>Put the WAV files into one directory, e.g. <code>C:\Announcements</code> (16-bit mono, 8000 Hz for PCMA / PCMU):</p>
+<p><code>chime.wav</code> (gong, in Settings), <code>welcome.wav</code>, <code>closing_15min.wav</code>, <code>closing_now.wav</code>, <code>promo_week.wav</code>, <code>children.wav</code>, <code>christmas_hours.wav</code>, <code>winter_sale.wav</code>, <code>shift_change.wav</code>, <code>delivery.wav</code>, <code>inventory.wav</code>.</p>
+<p>Recorded messages can be replaced without changing the configuration: overwrite the WAV file, e.g. a new <code>promo_week.wav</code> every week.</p>
+<hr>
+<p><small>Generated from store.md by md2html.py.</small></p>
+</body>
+</html>

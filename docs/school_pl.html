@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Example: school bells in a Polish school</title>
+<style>
+body { font-family: Segoe UI, Arial, sans-serif; max-width: 1000px; margin: 2em auto; padding: 0 1em;
+       line-height: 1.5; color: #222; }
+h1 { border-bottom: 2px solid #ccc; padding-bottom: .2em; }
+h2 { border-bottom: 1px solid #ddd; padding-bottom: .1em; margin-top: 1.6em; }
+code { background: #f2f2f2; padding: 0 .25em; border-radius: 3px; font-family: Consolas, monospace; }
+pre { background: #f6f6f6; border: 1px solid #ddd; padding: .8em; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid #ccc; padding: .3em .6em; text-align: left; vertical-align: top; }
+th { background: #f0f0f0; }
+img { max-width: 100%; border: 1px solid #ccc; }
+a { color: #0563c1; }
+</style>
+</head>
+<body>
+<h1 id="example-school-bells-in-a-polish-school">Example: school bells in a Polish school</h1>
+<p>This example sets up school bells using the typical Polish timetable: 45-minute lessons, 10-minute breaks, and one long 20-minute break ("długa przerwa"). Bells ring only on school days of the 2026/27 school year. Public holidays, the Christmas break, the winter break ("ferie zimowe") and the Easter break are skipped.</p>
+<p>The ready configuration is in [<code>examples/school_pl/Announcements.cfg</code>](../examples/school_pl/Announcements.cfg).</p>
+<p><img src="main.png" alt="Main window"></p>
+<h2 id="timetable">Timetable</h2>
+<table>
+<tr><th>Lesson</th><th>Start (bell "na lekcję")</th><th>End (bell "na przerwę")</th><th>Break after</th></tr>
+<tr><td>1</td><td>08:00</td><td>08:45</td><td>10 min</td></tr>
+<tr><td>2</td><td>08:55</td><td>09:40</td><td>10 min</td></tr>
+<tr><td>3</td><td>09:50</td><td>10:35</td><td>10 min</td></tr>
+<tr><td>4</td><td>10:45</td><td>11:30</td><td><strong>20 min</strong> (long break, lunch)</td></tr>
+<tr><td>5</td><td>11:50</td><td>12:35</td><td>10 min</td></tr>
+<tr><td>6</td><td>12:45</td><td>13:30</td><td>10 min</td></tr>
+<tr><td>7</td><td>13:40</td><td>14:25</td><td>10 min</td></tr>
+<tr><td>8</td><td>14:35</td><td>15:20</td><td></td></tr>
+</table>
+<p>Many schools use different times, e.g. a 15-minute long break after lesson 3, or a "zero" lesson at 7:10. Adjust the <em>Times</em> field of the two bell announcements.</p>
+<h2 id="files">Files</h2>
+<p>Put the WAV files into one directory, e.g. <code>C:\Dzwonki</code>. Use 16-bit mono WAV, 8000 Hz for PCMA / PCMU.</p>
+<table>
+<tr><th>File</th><th>Used for</th></tr>
+<tr><td><code>dzwonek_lekcja.wav</code></td><td>bell at start of lesson</td></tr>
+<tr><td><code>dzwonek_przerwa.wav</code></td><td>bell at end of lesson (it can be the same sound as above)</td></tr>
+<tr><td><code>gong.wav</code></td><td>short gong before spoken announcements</td></tr>
+<tr><td><code>obiad.wav</code></td><td>spoken announcement: lunch break</td></tr>
+<tr><td><code>jaselka.wav</code></td><td>spoken announcement: invitation to the nativity play</td></tr>
+</table>
+<h2 id="1-settings">1. Settings</h2>
+<p><em>Settings</em>: the default target is the multicast group the speakers listen on. All announcements in this example use it. The gong file is used by announcements with <em>Gong</em> ticked.</p>
+<p><img src="settings.png" alt="Settings"></p>
+<p>Holidays: public holidays repeat every year (<code>MM-DD</code>). Moving holidays (Easter Monday, Corpus Christi) and school breaks are entered with the year. Text after the date is a comment, and lines starting with <code>#</code> are comments only.</p>
+<pre><code># Dni ustawowo wolne od pracy (co roku)
+11-01 Wszystkich Świętych
+11-11 Narodowe Święto Niepodległości
+12-24 Wigilia
+12-25 Boże Narodzenie
+12-26 Drugi dzień Bożego Narodzenia
+01-01 Nowy Rok
+01-06 Trzech Króli
+05-01 Święto Pracy
+05-03 Święto Konstytucji 3 Maja
+# Święta ruchome 2027
+2027-03-29 Poniedziałek Wielkanocny
+2027-05-27 Boże Ciało
+# Przerwy w nauce, rok szkolny 2026/27
+2026-12-23..2026-12-31 Zimowa przerwa świąteczna
+2027-01-18..2027-01-31 Ferie zimowe (PRZYKŁAD - termin zależy od województwa)
+2027-03-25..2027-03-30 Wiosenna przerwa świąteczna
+# Dodatkowe dni wolne od zajęć dydaktycznych (ustala dyrektor szkoły - przykład)
+2026-11-02
+2027-05-28</code></pre>
+<p>Check the dates before use:</p>
+<ul>
+<li><strong>Winter break ("ferie zimowe")</strong> is in one of four periods between mid-January and the end of February, depending on the voivodeship. The range above is only a placeholder.</li>
+<li><strong>Additional free days</strong> ("dni wolne od zajęć dydaktyczno-wychowawczych", up to 8 per year) are set by each school. Add them as single dates or ranges.</li>
+<li><strong>Holidays falling on Saturday or Sunday</strong> do not matter here, since the schedule covers only Monday to Friday.</li>
+</ul>
+<h2 id="2-schedule-rok-szkolny-202627">2. Schedule "Rok szkolny 2026/27"</h2>
+<p><em>Settings → Schedules... → Add</em>. The schedule limits the bells to the school year (1 September 2026 – 25 June 2027; the end date is excluded, so it is 2027-06-26) and to Monday – Friday, <em>not on holidays</em>.</p>
+<p><img src="schedule.png" alt="Schedule"></p>
+<p>For the next school year, add a new schedule, e.g. "Rok szkolny 2027/28", and change the schedule of the announcements, or just edit the dates. Then update the holidays: Easter, Corpus Christi and the breaks.</p>
+<h2 id="3-bells">3. Bells</h2>
+<p>Two announcements, both with the schedule <em>Rok szkolny 2026/27</em>:</p>
+<table>
+<tr><th>Name</th><th>File</th><th>Times</th><th>Priority</th><th>Max. delay</th></tr>
+<tr><td>Dzwonek - początek lekcji</td><td><code>dzwonek_lekcja.wav</code></td><td><code>08:00 08:55 09:50 10:45 11:50 12:45 13:40 14:35</code></td><td>20</td><td>30 s</td></tr>
+<tr><td>Dzwonek - koniec lekcji</td><td><code>dzwonek_przerwa.wav</code></td><td><code>08:45 09:40 10:35 11:30 12:35 13:30 14:25 15:20</code></td><td>20</td><td>30 s</td></tr>
+</table>
+<p><img src="announcement.png" alt="Bell announcement"></p>
+<p>Settings worth noting:</p>
+<ul>
+<li><strong>Weekdays</strong> can stay all ticked: the schedule already limits it to Monday – Friday.</li>
+<li><strong>Priority 20</strong>: bells go before spoken announcements (priority 10) due at the same time.</li>
+<li><strong>Max. delay 30 s</strong>: a bell more than 30 s late is pointless and is skipped. This can happen if tSIP was restarted or there was no free LINE button.</li>
+</ul>
+<h2 id="4-spoken-announcements">4. Spoken announcements</h2>
+<p><strong>Lunch break</strong>, every school day at the start of the long break (11:30): <code>obiad.wav</code> with gong, repeated twice, schedule <em>Rok szkolny 2026/27</em>, priority 10, max. delay 120 s.</p>
+<p>It is due at the same time as the bell "Dzwonek - koniec lekcji" (11:30) and uses the same target. The bell has the higher priority, so it plays first and the announcement follows right after it.</p>
+<p><strong>One-time announcement</strong>, an invitation to the nativity play ("Jasełka"):</p>
+<p><img src="announcement_once.png" alt="One-time announcement"></p>
+<ul>
+<li><em>Once, at start time</em>: <code>2026-12-22 09:40</code>, the break after the 2nd lesson.</li>
+<li>Gong, repeat 2.</li>
+<li><em>Delete when it cannot be played any more</em>: removed automatically after it has been played.</li>
+<li>Weekdays, holidays and schedule are not used for single announcements.</li>
+<li>It is due together with the 09:40 bell, so it plays after the bell.</li>
+</ul>
+<h2 id="5-using-the-example-configuration">5. Using the example configuration</h2>
+<p><code>examples/school_pl/</code> contains:</p>
+<table>
+<tr><th>File</th><th>Content</th></tr>
+<tr><td><code>Announcements.cfg</code></td><td>plugin configuration: bells, announcements, schedule, holidays; window embedded in button #15</td></tr>
+<tr><td><code>tSIP.json</code></td><td>tSIP main configuration: window 1250×478 with the buttons panel, Announcements plugin enabled, one example SIP account (127.0.0.1, empty password)</td></tr>
+<tr><td><code>tSIP_buttons.json</code></td><td>tSIP buttons: #15 hosts the plugin, #16–18 are LINE buttons, other buttons hidden</td></tr>
+</table>
+<p>With all three files tSIP looks like the screenshot in <a href="../README.md#main-window">README: Main window</a>. <code>tSIP.json</code> and <code>tSIP_buttons.json</code> replace your whole tSIP configuration (accounts, audio devices, buttons), so use them for a new installation or a separate copy of tSIP, or only copy the parts you need.</p>
+<ol>
+<li>Disable the Announcements plugin in tSIP, or close tSIP (close it if replacing <code>tSIP.json</code> / <code>tSIP_buttons.json</code>).</li>
+<li>Copy <code>examples/school_pl/Announcements.cfg</code> to the tSIP profile directory, the same directory as <code>tSIP.json</code>. This replaces your current announcements. Optionally copy also <code>tSIP.json</code> and <code>tSIP_buttons.json</code>, then set your SIP account and audio devices in tSIP. If you copy only <code>Announcements.cfg</code>, set <em>Window in button #</em> in <em>Settings</em> to <code>0</code> (own window) or to a button of your own layout.</li>
+<li>Put the WAV files into <code>C:\Dzwonki</code>, or change the paths: edit each announcement, or replace <code>C:\\Dzwonki\\</code> in the file.</li>
+<li>Start tSIP or enable the plugin. Open <em>Settings</em>, set the default target for your speakers, and check the holidays.</li>
+<li>Test with <em>Play now</em> on each announcement.</li>
+</ol>
+<p>The plugin is meant to run all day, so tSIP should start with Windows, e.g. by a shortcut in the Startup folder. Make sure the computer does not go to sleep during school hours.</p>
+<h2 id="line-buttons">LINE buttons</h2>
+<p>A bell and a spoken announcement are never played at the same time to the same target: they are queued. Streams still need a free LINE button in tSIP. If the same tSIP is also used for calls, e.g. in the school office, configure some LINE buttons. Otherwise a call in progress makes the bells wait (and after 30 s they are skipped). With 3 or more LINE buttons, bells play during calls.</p>
+<p>The plugin can also be shown inside a tSIP button, together with the LINE buttons. The window and button settings for this layout are in <a href="../README.md#main-window">README: Main window</a>.</p>
+<p><img src="tsip_embedded.png" alt="Plugin inside a tSIP button"></p>
+<hr>
+<p><small>Generated from school_pl.md by md2html.py.</small></p>
+</body>
+</html>
